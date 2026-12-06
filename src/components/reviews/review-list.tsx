@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useReviews } from "@/hooks/use-reviews";
 import { useAuth } from "@/hooks/use-auth";
 import { ReviewItem } from "@/components/reviews/review-item";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getUser } from "@/lib/api/users";
-import type { User } from "@/types/user";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -31,27 +29,12 @@ export function ReviewList({ retreatId, canCreate = true }: ReviewListProps) {
     edit,
     remove,
   } = useReviews(retreatId);
-  const [userMap, setUserMap] = useState<Map<number, User>>(new Map());
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
-
-  const fetchUser = useCallback(async (userId: number) => {
-    if (userMap.has(userId)) return;
-    try {
-      const user = await getUser(userId);
-      setUserMap((prev) => new Map(prev).set(userId, user));
-    } catch {
-      // Silently fail, show user ID instead
-    }
-  }, [userMap]);
 
   useEffect(() => {
     fetchReviews();
   }, [fetchReviews]);
-
-  useEffect(() => {
-    reviews.forEach((r) => fetchUser(r.user_id));
-  }, [reviews, fetchUser]);
 
   const handleSubmit = async (rating: number, review?: string) => {
     try {
@@ -142,7 +125,6 @@ export function ReviewList({ retreatId, canCreate = true }: ReviewListProps) {
             <ReviewItem
               key={review.review_id}
               review={review}
-              user={userMap.get(review.user_id)}
               isOwn={currentUser?.user_id === review.user_id}
               onEdit={
                 currentUser?.user_id === review.user_id

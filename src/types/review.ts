@@ -1,6 +1,7 @@
 export interface RetreatReview {
   review_id: number;
   user_id: number;
+  user_name: string;
   retreat_id: number;
   rating: number;
   review: string | null;
