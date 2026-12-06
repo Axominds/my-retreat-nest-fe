@@ -5,29 +5,29 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Pencil, Trash2 } from "lucide-react";
 import type { RetreatReview } from "@/types/review";
-import type { User } from "@/types/user";
 
 interface ReviewItemProps {
   review: RetreatReview;
-  user?: User;
   isOwn?: boolean;
   onEdit?: () => void;
   onDelete?: () => void;
 }
 
-export function ReviewItem({ review, user, isOwn, onEdit, onDelete }: ReviewItemProps) {
+export function ReviewItem({ review, isOwn, onEdit, onDelete }: ReviewItemProps) {
   return (
     <div className="border rounded-lg p-4 space-y-2">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
             <AvatarFallback>
-              {user ? user.name.charAt(0).toUpperCase() : "?"}
+              {review.user_name
+                ? review.user_name.charAt(0).toUpperCase()
+                : "?"}
             </AvatarFallback>
           </Avatar>
           <div>
             <p className="text-sm font-medium">
-              {user?.name ?? `User #${review.user_id}`}
+              {review.user_name || `User #${review.user_id}`}
             </p>
             <div className="flex items-center gap-1">
               {Array.from({ length: 5 }).map((_, i) => (

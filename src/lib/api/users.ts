@@ -3,7 +3,7 @@ import type { User } from "@/types/user";
 import type { PaginationMeta } from "@/types/api";
 
 export async function getUser(id: number): Promise<User> {
-  const response = await get<User>(`/users/${id}/`);
+  const response = await get<User>(`/users/${id}/`, { auth: true });
   return response.data;
 }
 
