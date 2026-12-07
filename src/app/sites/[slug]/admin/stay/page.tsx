@@ -201,8 +201,8 @@ export default function TenantAdminStayPage() {
 
   const load = useCallback(async () => {
     const [loadedRooms, loadedPackages] = await Promise.all([
-      getRoomTypes(retreatId),
-      getPackages(retreatId),
+      getRoomTypes(retreatId, { auth: true }),
+      getPackages(retreatId, { auth: true }),
     ]);
     setRooms(loadedRooms);
     setPackages(loadedPackages);

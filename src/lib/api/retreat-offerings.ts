@@ -11,8 +11,13 @@ import type {
 
 // Room types
 
-export async function getRoomTypes(retreatId: number): Promise<RoomType[]> {
-  const response = await get<RoomType[]>(`/retreats/${retreatId}/room-types/`);
+export async function getRoomTypes(
+  retreatId: number,
+  options?: { auth?: boolean }
+): Promise<RoomType[]> {
+  const response = await get<RoomType[]>(`/retreats/${retreatId}/room-types/`, {
+    auth: options?.auth,
+  });
   return response.data ?? [];
 }
 
@@ -71,8 +76,13 @@ export function roomTypeImageUrl(retreatId: number, room: RoomType): string | nu
 
 // Packages
 
-export async function getPackages(retreatId: number): Promise<RetreatPackage[]> {
-  const response = await get<RetreatPackage[]>(`/retreats/${retreatId}/packages/`);
+export async function getPackages(
+  retreatId: number,
+  options?: { auth?: boolean }
+): Promise<RetreatPackage[]> {
+  const response = await get<RetreatPackage[]>(`/retreats/${retreatId}/packages/`, {
+    auth: options?.auth,
+  });
   return response.data ?? [];
 }
 

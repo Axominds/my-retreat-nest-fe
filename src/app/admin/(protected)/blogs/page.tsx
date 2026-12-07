@@ -38,7 +38,10 @@ export default function AdminBlogsPage() {
 
   useEffect(() => {
     if (authLoading || !adminUser) return;
-    getBlogs({ page, page_size: 10, search: debouncedSearch || undefined })
+    getBlogs(
+      { page, page_size: 10, search: debouncedSearch || undefined },
+      { auth: true }
+    )
       .then((res) => {
         setBlogs(res.items);
         setMeta(res.meta);

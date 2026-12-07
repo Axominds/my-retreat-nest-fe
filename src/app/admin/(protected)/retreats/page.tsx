@@ -95,7 +95,7 @@ export default function AdminRetreatsPage() {
     if (featuredFilter === "featured") params.is_featured = true;
     if (featuredFilter === "non-featured") params.is_featured = false;
     Promise.all([
-      getRetreats(params),
+      getRetreats(params, { auth: true }),
       getCategories({ page_size: 100 }),
     ])
       .then(([r, c]) => {

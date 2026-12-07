@@ -128,7 +128,7 @@ export default function TenantAdminOverviewPage() {
   useEffect(() => {
     if (fetched.current) return;
     fetched.current = true;
-    Promise.all([getRetreat(retreatId), getCategories({ page_size: 100 })])
+    Promise.all([getRetreat(retreatId, undefined, { auth: true }), getCategories({ page_size: 100 })])
       .then(([r, c]) => {
         setRetreat(r);
         setForm(toFormState(r));

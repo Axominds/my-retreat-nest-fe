@@ -54,7 +54,7 @@ export default function TenantAdminAmenitiesPage() {
   useEffect(() => {
     if (fetched.current) return;
     fetched.current = true;
-    Promise.all([getAmenities({ page_size: 100 }), getRetreat(retreatId)])
+    Promise.all([getAmenities({ page_size: 100 }), getRetreat(retreatId, undefined, { auth: true })])
       .then(([all, retreat]) => {
         const loaded = retreat.amenities?.map((a) => a.amenity_id) ?? [];
         setAmenities(all.items ?? all);

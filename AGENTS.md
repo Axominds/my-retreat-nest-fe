@@ -78,11 +78,11 @@ Read [`../docs/security.md`](../docs/security.md) before changing auth, tenant r
 - Access tokens are currently stored in `localStorage` (SEC-006). Do not add new long-lived secrets there, and treat any XSS as session compromise.
 - Never put secrets in `NEXT_PUBLIC_*`; they are shipped to the browser.
 - `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_ROOT_DOMAIN`, and `NEXT_PUBLIC_APP_URL` are configuration, not trust boundaries.
-- Tenant context comes from `src/proxy.ts` or `resolveTenantContext`; do not read `x-tenant-*` headers in components. The header trust itself is an open finding (SEC-012).
+- Tenant context comes from `src/proxy.ts` or `resolveTenantContext`, which validates the slug against the backend. Inbound `x-tenant-*` headers are stripped and must never be reintroduced as a source of tenant identity (SEC-012 fixed).
 - Rich text goes through `SafeHtml`/DOMPurify. Never pass unsanitized HTML to `dangerouslySetInnerHTML`.
 - Client-side upload checks are UX only. The backend must enforce type, magic bytes, and size (SEC-009).
-- Public pages request `is_published=true`, but the backend must enforce it (SEC-011).
-- There is no CSP or security-header layer yet (SEC-010). Do not add third-party scripts, inline event handlers, or remote iframes without a review.
+- Public pages request `is_published=true`; the backend also enforces it and returns `404` for drafts unless the caller is an admin or owning retreat staff (SEC-011 fixed).
+- Security headers live in `src/proxy.ts` (nonce CSP) and `next.config.ts` (HSTS, nosniff, Referrer-Policy, Permissions-Policy, frame protection). Do not add third-party scripts, inline event handlers, or remote iframes without updating the CSP.
 - Errors shown to users must not include backend internals; surface a generic message and keep details in the console/logs.
 
 ## UI conventions

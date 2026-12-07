@@ -27,23 +27,26 @@ export interface RetreatPayload {
   banner_image?: string | null;
 }
 
-export async function getRetreats(params?: {
-  page?: number;
-  page_size?: number;
-  is_published?: boolean;
-  is_featured?: boolean;
-  search?: string;
-  category_id?: number;
-  budget_min?: number;
-  budget_max?: number;
-  rating?: number;
-  sort_by?: string;
-  sort_order?: string;
-  amenity_ids?: string;
-  latitude?: number;
-  longitude?: number;
-  radius_km?: number;
-}): Promise<{ items: Retreat[]; meta: PaginationMeta }> {
+export async function getRetreats(
+  params?: {
+    page?: number;
+    page_size?: number;
+    is_published?: boolean;
+    is_featured?: boolean;
+    search?: string;
+    category_id?: number;
+    budget_min?: number;
+    budget_max?: number;
+    rating?: number;
+    sort_by?: string;
+    sort_order?: string;
+    amenity_ids?: string;
+    latitude?: number;
+    longitude?: number;
+    radius_km?: number;
+  },
+  options?: { auth?: boolean }
+): Promise<{ items: Retreat[]; meta: PaginationMeta }> {
   const queryParams: Record<string, string | number> = {
     page: params?.page ?? 1,
     page_size: params?.page_size ?? 10,
@@ -87,19 +90,29 @@ export async function getRetreats(params?: {
   if (params?.radius_km !== undefined) {
     queryParams.radius_km = params.radius_km;
   }
-  const response = await get<Retreat[]>("/retreats/", { params: queryParams });
+  const response = await get<Retreat[]>("/retreats/", {
+    params: queryParams,
+    auth: options?.auth,
+  });
   return {
     items: response.data,
     meta: response.meta as PaginationMeta,
   };
 }
 
-export async function getRetreat(id: number, params?: { is_published?: boolean }): Promise<Retreat> {
+export async function getRetreat(
+  id: number,
+  params?: { is_published?: boolean },
+  options?: { auth?: boolean }
+): Promise<Retreat> {
   const queryParams: Record<string, string | number> = {};
   if (params?.is_published !== undefined) {
     queryParams.is_published = params.is_published ? "true" : "false";
   }
-  const response = await get<Retreat>(`/retreats/${id}/`, { params: queryParams });
+  const response = await get<Retreat>(`/retreats/${id}/`, {
+    params: queryParams,
+    auth: options?.auth,
+  });
   return response.data;
 }
 
@@ -147,13 +160,15 @@ export async function deleteRetreat(id: number): Promise<void> {
 
 export async function getGalleries(
   retreatId: number,
-  params?: { page?: number; page_size?: number }
+  params?: { page?: number; page_size?: number },
+  options?: { auth?: boolean }
 ): Promise<{ items: RetreatGalleryItem[]; meta: PaginationMeta }> {
   const response = await get<RetreatGalleryItem[]>(`/retreats/${retreatId}/galleries/`, {
     params: {
       page: params?.page ?? 1,
       page_size: params?.page_size ?? 50,
     },
+    auth: options?.auth,
   });
   return {
     items: response.data,
