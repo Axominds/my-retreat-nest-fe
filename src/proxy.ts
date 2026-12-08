@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { API_BASE_URL } from "@/lib/constants";
+import { SERVER_API_BASE_URL } from "@/lib/server-api";
 import { apexEqualsHost, apexUrl, isApexHost, tenantSlugFromHost } from "@/lib/tenant-host";
 
 const ROOT_DOMAIN = (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost").toLowerCase();
@@ -120,7 +121,7 @@ async function route(request: NextRequest, requestHeaders: Headers): Promise<Nex
   let reachable = true;
   let tenant: { retreat_id: number; slug: string; name: string } | null = null;
   try {
-    const response = await fetch(`${API_BASE_URL}/retreats/validate/`, {
+    const response = await fetch(`${SERVER_API_BASE_URL}/retreats/validate/`, {
       headers: validateHeaders,
       cache: "no-store",
       signal: AbortSignal.timeout(VALIDATE_TIMEOUT_MS),

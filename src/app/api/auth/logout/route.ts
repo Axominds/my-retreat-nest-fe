@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import {
-  API_BASE_URL,
   REFRESH_TOKEN_COOKIE_NAME,
   ADMIN_REFRESH_TOKEN_COOKIE_NAME,
   RETREAT_REFRESH_TOKEN_COOKIE_NAME,
   refreshCookieName,
 } from "@/lib/constants";
+import { SERVER_API_BASE_URL } from "@/lib/server-api";
 
 const ALL_REFRESH_COOKIES = [
   REFRESH_TOKEN_COOKIE_NAME,
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     .map((name) => cookieStore.get(name)?.value)
     .filter((token): token is string => Boolean(token))
     .map((refreshToken) =>
-      fetch(`${API_BASE_URL}/auth/logout/`, {
+      fetch(`${SERVER_API_BASE_URL}/auth/logout/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh_token: refreshToken }),

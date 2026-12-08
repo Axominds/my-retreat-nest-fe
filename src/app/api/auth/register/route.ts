@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { API_BASE_URL } from "@/lib/constants";
+import { SERVER_API_BASE_URL } from "@/lib/server-api";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { name, email, password, phone } = body;
 
-    const response = await fetch(`${API_BASE_URL}/users/`, {
+    const response = await fetch(`${SERVER_API_BASE_URL}/users/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password, phone }),

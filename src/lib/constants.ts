@@ -1,13 +1,15 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
+export const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000"
+).replace(/\/+$/, "");
 
 // Apex domain for tenant resolution (e.g. "myretreatnest.com", "localhost" for dev).
 export const ROOT_DOMAIN =
   (process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost").toLowerCase();
 
 // Apex app URL used for redirecting unknown/reserved subdomains.
-export const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+export const APP_URL = (
+  process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+).replace(/\/+$/, "");
 
 /** Platform WhatsApp number (digits only, e.g. "9779843529785") that receives
  *  all booking/enquiry chats instead of individual tenant numbers. */

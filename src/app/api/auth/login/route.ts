@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { API_BASE_URL, refreshCookieName, COOKIE_MAX_AGE_DAYS } from "@/lib/constants";
+import { refreshCookieName, COOKIE_MAX_AGE_DAYS } from "@/lib/constants";
+import { SERVER_API_BASE_URL } from "@/lib/server-api";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
     const { email, password, login_type } = body;
 
-    const response = await fetch(`${API_BASE_URL}/auth/login/`, {
+    const response = await fetch(`${SERVER_API_BASE_URL}/auth/login/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, login_type }),

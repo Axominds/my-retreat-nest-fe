@@ -78,6 +78,7 @@ Read [`../docs/security.md`](../docs/security.md) before changing auth, tenant r
 - Access tokens live only in memory (`src/lib/api/client.ts`) and are restored through the refresh cookie after a page load (SEC-006 fixed). Never write them to `localStorage` or `sessionStorage`.
 - Never put secrets in `NEXT_PUBLIC_*`; they are shipped to the browser.
 - `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_ROOT_DOMAIN`, and `NEXT_PUBLIC_APP_URL` are configuration, not trust boundaries.
+- `API_INTERNAL_BASE_URL` is the server-side backend URL used by the BFF and `src/proxy.ts`; Compose sets it to `http://backend:8000`. Keep it server-only — never rename it to `NEXT_PUBLIC_*`.
 - Tenant context comes from `src/proxy.ts` or `resolveTenantContext`, which validates the slug against the backend. Inbound `x-tenant-*` headers are stripped and must never be reintroduced as a source of tenant identity (SEC-012 fixed).
 - Rich text goes through `SafeHtml`/DOMPurify. Never pass unsanitized HTML to `dangerouslySetInnerHTML`.
 - Client-side upload checks are UX only. The backend must enforce type, magic bytes, and size (SEC-009).
