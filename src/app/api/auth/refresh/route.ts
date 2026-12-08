@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { API_BASE_URL, refreshCookieName, COOKIE_MAX_AGE_DAYS } from "@/lib/constants";
+import { refreshCookieName, COOKIE_MAX_AGE_DAYS } from "@/lib/constants";
+import { SERVER_API_BASE_URL } from "@/lib/server-api";
 
 export async function POST(request: Request) {
   try {
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const response = await fetch(`${API_BASE_URL}/auth/refresh/`, {
+    const response = await fetch(`${SERVER_API_BASE_URL}/auth/refresh/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: refreshToken }),
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({
-      data: { access_token: data.data.access_token, refresh_token: data.data.refresh_token, login_type },
+      data: { access_token: data.data.access_token, login_type },
       message: data.message,
       meta: null,
     });

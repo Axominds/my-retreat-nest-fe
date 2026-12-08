@@ -67,8 +67,8 @@ export function GalleryManager({ retreatId }: { retreatId: number }) {
     fetched.current = true;
 
     Promise.all([
-      getGalleries(retreatId, { page_size: 100 }),
-      getGalleryCategories(retreatId),
+      getGalleries(retreatId, { page_size: 100 }, { auth: true }),
+      getGalleryCategories(retreatId, { auth: true }),
     ])
       .then(([g, c]) => {
         setItems(g.items);

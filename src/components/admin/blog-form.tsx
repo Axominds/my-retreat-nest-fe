@@ -56,7 +56,7 @@ export function BlogForm({ blogId }: BlogFormProps) {
 
   useEffect(() => {
     if (!isEdit) return;
-    getBlog(blogId)
+    getBlog(blogId, { auth: true })
       .then((b: Blog) => {
         setTitle(b.title);
         setSlug(b.slug);

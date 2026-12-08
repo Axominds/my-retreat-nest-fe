@@ -2,7 +2,6 @@ import type { ApiEnvelope } from "@/types/api";
 
 interface TokenResponse {
   access_token: string;
-  refresh_token: string;
 }
 
 export async function login(

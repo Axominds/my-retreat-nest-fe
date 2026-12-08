@@ -11,15 +11,18 @@ export interface BlogPayload {
   is_published?: boolean;
 }
 
-export async function getBlogs(params?: {
-  page?: number;
-  page_size?: number;
-  is_published?: boolean;
-  search?: string;
-  tag?: string;
-  tags?: string[];
-  sort_by?: string;
-}): Promise<{ items: Blog[]; meta: PaginationMeta }> {
+export async function getBlogs(
+  params?: {
+    page?: number;
+    page_size?: number;
+    is_published?: boolean;
+    search?: string;
+    tag?: string;
+    tags?: string[];
+    sort_by?: string;
+  },
+  options?: { auth?: boolean }
+): Promise<{ items: Blog[]; meta: PaginationMeta }> {
   const queryParams: Record<string, string | number> = {
     page: params?.page ?? 1,
     page_size: params?.page_size ?? 12,
@@ -39,7 +42,10 @@ export async function getBlogs(params?: {
   if (params?.sort_by) {
     queryParams.sort_by = params.sort_by;
   }
-  const response = await get<Blog[]>("/blogs/", { params: queryParams });
+  const response = await get<Blog[]>("/blogs/", {
+    params: queryParams,
+    auth: options?.auth,
+  });
   return {
     items: response.data,
     meta: response.meta as PaginationMeta,
@@ -51,8 +57,11 @@ export async function getBlogTags(): Promise<string[]> {
   return response.data;
 }
 
-export async function getBlog(id: number): Promise<Blog> {
-  const response = await get<Blog>(`/blogs/${id}/`);
+export async function getBlog(
+  id: number,
+  options?: { auth?: boolean }
+): Promise<Blog> {
+  const response = await get<Blog>(`/blogs/${id}/`, { auth: options?.auth });
   return response.data;
 }
 

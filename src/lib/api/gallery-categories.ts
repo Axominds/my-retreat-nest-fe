@@ -1,8 +1,13 @@
 import { get, post, patch, del } from "@/lib/api/client";
 import type { GalleryCategory } from "@/types/retreat";
 
-export async function getGalleryCategories(retreatId: number): Promise<GalleryCategory[]> {
-  const response = await get<GalleryCategory[]>(`/retreats/${retreatId}/gallery-categories/`);
+export async function getGalleryCategories(
+  retreatId: number,
+  options?: { auth?: boolean }
+): Promise<GalleryCategory[]> {
+  const response = await get<GalleryCategory[]>(`/retreats/${retreatId}/gallery-categories/`, {
+    auth: options?.auth,
+  });
   return response.data;
 }
 

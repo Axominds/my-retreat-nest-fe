@@ -40,27 +40,17 @@ export interface TenantContext {
 }
 
 /**
- * Server-side tenant resolution for `sites/[slug]` routes. Prefers the
- * proxy-set tenant headers (no extra backend call on subdomain traffic);
- * falls back to a headers-only backend validation for direct apex access.
+ * Server-side tenant resolution for `sites/[slug]` routes. The slug is always
+ * validated against the backend; request headers are never trusted for tenant
+ * identity, because a direct `/sites/*` request bypasses the proxy and can
+ * supply them.
  */
 export async function resolveTenantContext(slugParam: string): Promise<TenantContext | null> {
   const { getRetreat } = await import("@/lib/api/retreats");
   try {
-    const h = await headers();
-    const headerSlug = h.get("x-tenant-slug");
-    const headerId = h.get("x-tenant-id");
-    let retreatId: number | null = null;
-    if (headerSlug === slugParam && headerId && Number(headerId) > 0) {
-      // Validated by proxy on subdomain traffic — no extra backend call.
-      retreatId = Number(headerId);
-    } else {
-      // Direct apex access (myretreatnest.com/sites/slug) — validate now.
-      const tenant = await validateTenantBySlug(slugParam);
-      if (!tenant) return null;
-      retreatId = tenant.retreat_id;
-    }
-    const retreat = await getRetreat(retreatId, { is_published: true });
+    const tenant = await validateTenantBySlug(slugParam);
+    if (!tenant) return null;
+    const retreat = await getRetreat(tenant.retreat_id, { is_published: true });
     return {
       tenant: { retreat_id: retreat.retreat_id, slug: retreat.slug, name: retreat.name },
       retreat,
