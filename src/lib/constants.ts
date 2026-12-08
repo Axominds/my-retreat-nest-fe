@@ -26,7 +26,10 @@ export function refreshCookieName(loginType: string): string {
   return REFRESH_TOKEN_COOKIE_NAME;
 }
 
-export const COOKIE_MAX_AGE_DAYS = 30;
+export const COOKIE_MAX_AGE_DAYS = 7;
+
+/** Must match the backend password policy (`utils/validation.rs`). */
+export const MIN_PASSWORD_LENGTH = 12;
 
 export const PORTAL_TYPE_KEY = "portal_type";
 export type PortalType = "normal" | "admin" | "retreat";

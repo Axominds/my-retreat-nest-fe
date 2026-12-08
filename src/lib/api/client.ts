@@ -14,8 +14,16 @@ export class ApiError extends Error {
   }
 }
 
-function storageKey(type: string): string {
-  return `access_token_${type}`;
+/**
+ * Access tokens live only in memory. A page load restores the session from the
+ * httpOnly refresh cookie, so nothing durable is available to an XSS payload.
+ */
+const accessTokens = new Map<string, string>();
+
+/** The backend returns 401 for an expired/invalid token and 403 for a portal
+ *  mismatch; both are worth one silent refresh attempt. */
+function shouldAttemptRefresh(status: number): boolean {
+  return status === 401 || status === 403;
 }
 
 let forcedLoginType: string | null = null;
@@ -26,11 +34,10 @@ export function setForcedLoginType(type: string | null) {
 
 export function setAccessToken(type: string, token: string | null) {
   if (typeof window === "undefined") return;
-  const key = storageKey(type);
   if (token === null) {
-    localStorage.removeItem(key);
+    accessTokens.delete(type);
   } else {
-    localStorage.setItem(key, token);
+    accessTokens.set(type, token);
   }
 }
 
@@ -56,24 +63,19 @@ export function getAccessToken(): string | null {
   if (typeof window === "undefined") return null;
   const portalType = currentPortalType();
   if (portalType) {
-    return localStorage.getItem(storageKey(portalType));
+    return accessTokens.get(portalType) ?? null;
   }
   return null;
 }
 
 export function getAccessTokenFor(type: string): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem(storageKey(type));
+  return accessTokens.get(type) ?? null;
 }
 
 export function clearTokens() {
   if (typeof window === "undefined") return;
-  const keys = Object.keys(localStorage);
-  for (const key of keys) {
-    if (key.startsWith("access_token_")) {
-      localStorage.removeItem(key);
-    }
-  }
+  accessTokens.clear();
 }
 
 function getLoginType(): string | null {
@@ -171,7 +173,7 @@ export async function get<T>(
   }
   let headers = buildHeaders(options?.auth ?? false);
   const response = await fetch(url.toString(), { headers });
-  if (response.status === 403 && options?.auth) {
+  if (shouldAttemptRefresh(response.status) && options?.auth) {
     const loginType = getLoginType();
     if (await attemptRefresh()) {
       headers = buildHeaders(true);
@@ -194,7 +196,7 @@ export async function post<T>(
     headers,
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (response.status === 403 && options?.auth) {
+  if (shouldAttemptRefresh(response.status) && options?.auth) {
     const loginType = getLoginType();
     if (await attemptRefresh()) {
       headers = buildHeaders(true);
@@ -221,7 +223,7 @@ export async function patch<T>(
     headers,
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (response.status === 403 && options?.auth) {
+  if (shouldAttemptRefresh(response.status) && options?.auth) {
     const loginType = getLoginType();
     if (await attemptRefresh()) {
       headers = buildHeaders(true);
@@ -248,7 +250,7 @@ export async function put<T>(
     headers,
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (response.status === 403 && options?.auth) {
+  if (shouldAttemptRefresh(response.status) && options?.auth) {
     const loginType = getLoginType();
     if (await attemptRefresh()) {
       headers = buildHeaders(true);
@@ -273,7 +275,7 @@ export async function del<T>(
     method: "DELETE",
     headers,
   });
-  if (response.status === 403 && options?.auth) {
+  if (shouldAttemptRefresh(response.status) && options?.auth) {
     const loginType = getLoginType();
     if (await attemptRefresh()) {
       headers = buildHeaders(true);
@@ -307,7 +309,7 @@ export async function patchForm<T>(
     headers,
     body: formData,
   });
-  if (response.status === 403 && options?.auth) {
+  if (shouldAttemptRefresh(response.status) && options?.auth) {
     const loginType = getLoginType();
     if (await attemptRefresh()) {
       headers = buildFormHeaders();
@@ -342,7 +344,7 @@ export async function postForm<T>(
     headers,
     body: formData,
   });
-  if (response.status === 403 && options?.auth) {
+  if (shouldAttemptRefresh(response.status) && options?.auth) {
     const loginType = getLoginType();
     if (await attemptRefresh()) {
       headers = buildFormHeaders();

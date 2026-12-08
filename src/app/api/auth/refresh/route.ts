@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({
-      data: { access_token: data.data.access_token, refresh_token: data.data.refresh_token, login_type },
+      data: { access_token: data.data.access_token, login_type },
       message: data.message,
       meta: null,
     });
