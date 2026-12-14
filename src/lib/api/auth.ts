@@ -1,4 +1,5 @@
 import type { ApiEnvelope } from "@/types/api";
+import { post } from "@/lib/api/client";
 
 interface TokenResponse {
   access_token: string;
@@ -76,4 +77,15 @@ export async function resetPassword(token: string, newPassword: string): Promise
     throw new Error(json.message || "Failed to reset password");
   }
   return json;
+}
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<ApiEnvelope<null>> {
+  return post<null>(
+    "/auth/change-password/",
+    { current_password: currentPassword, new_password: newPassword },
+    { auth: true }
+  );
 }

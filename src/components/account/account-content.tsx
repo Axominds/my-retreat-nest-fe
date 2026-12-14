@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { ProfileForm } from "@/components/account/profile-form";
+import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { getUser } from "@/lib/api/users";
 import type { User } from "@/types/user";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +17,7 @@ import {
   CalendarCheck,
   ArrowLeft,
   Settings,
+  KeyRound,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -210,6 +212,22 @@ export function AccountContent() {
               <h2 className="text-base font-semibold">Edit Profile</h2>
             </div>
             <ProfileForm user={displayedUser} onSaved={setProfile} />
+          </div>
+
+          {/* Change Password */}
+          <div className="animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
+            <div className="flex items-center gap-2 mb-4">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <KeyRound className="h-4 w-4 text-primary" />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold">Change Password</h2>
+                <p className="text-xs text-muted-foreground">
+                  You&apos;ll be signed out of all devices after changing your password.
+                </p>
+              </div>
+            </div>
+            <ChangePasswordForm />
           </div>
         </div>
       </div>
