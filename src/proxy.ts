@@ -16,6 +16,11 @@ const API_ORIGIN = (() => {
   }
 })();
 
+/** Leaflet map tiles. Marker images are self-hosted from `public/leaflet/`. */
+const MAP_TILE_ORIGIN = "https://*.tile.openstreetmap.org";
+/** Nominatim geocoding used by the map search box. */
+const GEOCODING_ORIGIN = "https://nominatim.openstreetmap.org";
+
 function backendUnavailablePage(slug: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Temporarily unavailable</title></head><body style="font-family: Georgia, serif; background: #faf7f1; color: #1c1917; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0;"><main style="text-align: center; padding: 2rem;"><h1 style="font-size: 2rem; font-weight: 500;">${slug} is waking up</h1><p style="color: #78716c;">Our servers are starting. Please reload in a few seconds.</p></main></body></html>`;
 }
@@ -28,9 +33,9 @@ function contentSecurityPolicy(nonce: string): string {
     // React style props and sanitized rich text use style attributes; nonces
     // do not cover attributes, so inline styles must stay allowed.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://images.unsplash.com${API_ORIGIN ? ` ${API_ORIGIN}` : ""}`,
+    `img-src 'self' data: blob: https://images.unsplash.com ${MAP_TILE_ORIGIN}${API_ORIGIN ? ` ${API_ORIGIN}` : ""}`,
     "font-src 'self' data:",
-    `connect-src 'self'${API_ORIGIN ? ` ${API_ORIGIN}` : ""}${IS_DEV ? " ws: wss:" : ""}`,
+    `connect-src 'self' ${GEOCODING_ORIGIN}${API_ORIGIN ? ` ${API_ORIGIN}` : ""}${IS_DEV ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

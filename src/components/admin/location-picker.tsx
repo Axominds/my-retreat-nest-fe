@@ -16,18 +16,7 @@ import { Loader2, MapPin } from "lucide-react";
 import { reverseGeocode } from "@/lib/geocoding";
 import { MapSearchBox } from "@/components/ui/map-search-box";
 import { MapControls } from "@/components/ui/map-controls";
-
-const DefaultIcon = L.icon({
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl:
-    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-L.Marker.prototype.options.icon = DefaultIcon;
+import { defaultMarkerIcon } from "@/lib/leaflet-icon";
 
 const DEFAULT_CENTER: [number, number] = [27.7172, 85.324];
 const DEFAULT_ZOOM = 4;
@@ -153,6 +142,7 @@ export function LocationPicker({
           {position && (
             <Marker
               position={position}
+              icon={defaultMarkerIcon}
               draggable
               eventHandlers={{ dragend: handleMarkerDrag }}
             />

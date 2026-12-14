@@ -2,23 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapSearchBox } from "@/components/ui/map-search-box";
 import { MapControls } from "@/components/ui/map-controls";
+import { defaultMarkerIcon } from "@/lib/leaflet-icon";
 import { Navigation, ExternalLink } from "lucide-react";
-
-const DefaultIcon = L.icon({
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl:
-    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-L.Marker.prototype.options.icon = DefaultIcon;
 
 interface StaticMapProps {
   latitude: number;
@@ -79,7 +67,7 @@ export function StaticMap({
         attributionControl={false}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        <Marker position={position} />
+        <Marker position={position} icon={defaultMarkerIcon} />
         {showSearch ? (
           <MapSearchBox
             latitude={String(position[0])}
